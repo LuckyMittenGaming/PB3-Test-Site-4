@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PB3 | Kinetic Stream</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: "#FFFFFF",
+            ink: "#000000",
+            accent: "#FF4D00", /* International Orange */
+            grayish: "#F3F3F3"
+          },
+          fontFamily: {
+            sans: ['Space Grotesk', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --fg: #000000;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--fg);
+      cursor: crosshair;
+      overflow-x: hidden;
+    }
+
+    /* Trail Canvas sits behind text */
+    #trail-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Skew Container for Scroll Velocity */
+    #smooth-wrapper {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Brutalist Typography */
+    .mega-text {
+      font-size: clamp(60px, 14vw, 200px);
+      line-height: 0.85;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .stroke-text {
+      -webkit-text-stroke: 2px var(--fg);
+      color: transparent;
+      transition: color 0.3s, -webkit-text-stroke 0.3s;
+    }
+    .stroke-text:hover {
+      color: var(--fg);
+    }
+
+    /* Video Card Hover Distortion */
+    .project-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Default state: Grayscale & slightly zoomed out */
+      filter: grayscale(100%);
+      transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1), filter 0.4s ease;
+      will-change: transform, filter;
+    }
+    
+    .project-card:hover video {
+      /* Hover state: Color & Scale up */
+      transform: scale(1.05);
+      filter: grayscale(0%);
+    }
+    
+    /* Navigation Line Animation */
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: -20px;
+      width: 0px; height: 2px;
+      background: var(--fg);
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::before {
+      width: 15px;
+    }
+
+  </style>
+</head>
+
+<body class="antialiased">
+
+  <canvas id="trail-canvas"></canvas>
+
+  <header class="fixed top-0 left-0 w-full z-50 flex justify-between items-start px-6 py-6 mix-blend-exclusion text-white pointer-events-none">
+    <div class="pointer-events-auto mix-blend-difference">
+      <h1 class="text-2xl font-bold tracking-tighter text-black">PB3</h1>
+      <p class="text-[10px] uppercase tracking-widest mt-1 text-black">Prod + Post</p>
+    </div>
+    
+    <nav class="pointer-events-auto flex flex-col items-end gap-1 font-bold text-xs uppercase tracking-widest text-black mix-blend-difference">
+      <a href="#work" class="nav-link relative pr-2 hover:opacity-50 transition-opacity">Work</a>
+      <a href="#services" class="nav-link relative pr-2 hover:opacity-50 transition-opacity">Services</a>
+      <a href="#contact" class="nav-link relative pr-2 hover:opacity-50 transition-opacity">Contact</a>
+    </nav>
+  </header>
+
+  <div id="smooth-wrapper">
+    <div id="smooth-content" class="will-change-transform">
+
+      <section class="relative min-h-screen flex flex-col justify-center px-4 pt-20">
+        <div class="relative z-10 mix-blend-hard-light pointer-events-none select-none">
+          
+          <div class="flex flex-col items-start">
+            <div class="overflow-hidden">
+               <span class="mega-text block reveal-text">WE SHOOT</span>
+            </div>
+            <div class="overflow-hidden ml-[5vw] md:ml-[10vw]">
+               <span class="mega-text block stroke-text reveal-text">COOL SH*T</span>
+            </div>
+            <div class="overflow-hidden ml-[2vw] mt-4 md:mt-8 max-w-md">
+               <p class="font-sans text-sm md:text-lg leading-tight reveal-sub">
+                 MOVE YOUR MOUSE. MAKE A MESS. <br>
+                 WE CLEAN IT UP IN POST.
+               </p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="absolute bottom-12 left-6 z-10">
+          <div class="w-3 h-3 bg-accent rounded-full animate-pulse"></div>
+        </div>
+      </section>
+
+
+      <section id="work" class="py-32 px-4 md:px-8 bg-paper relative z-20">
+        <div class="flex justify-between items-end mb-16 border-b-2 border-black pb-4">
+           <h2 class="text-4xl md:text-6xl font-bold uppercase tracking-tighter">Selected<br>Works</h2>
+           <span class="text-xs font-bold uppercase tracking-widest mb-2">(2024 — 2025)</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-y-24 gap-x-12">
+          
+          <div class="project-col flex flex-col gap-24">
+            
+            <article class="project-card group cursor-pointer">
+              <div class="aspect-[4/5] overflow-hidden bg-grayish relative">
+                <video src="https://i.imgur.com/Ap8pNcl.mp4" autoplay muted loop playsinline></video>
+                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors pointer-events-none"></div>
+              </div>
+              <div class="mt-4 flex justify-between items-start">
+                <div>
+                  <h3 class="text-3xl font-bold uppercase group-hover:text-accent transition-colors">Run Series</h3>
+                  <p class="text-xs uppercase tracking-widest opacity-60 mt-1">Director / Edit</p>
+                </div>
+                <span class="text-xs font-bold border border-black rounded-full px-2 py-1">01</span>
+              </div>
+            </article>
+
+            <article class="project-card group cursor-pointer md:mt-12">
+              <div class="aspect-[16/9] overflow-hidden bg-grayish relative">
+                 <video src="https://i.imgur.com/yloxb75.mp4" autoplay muted loop playsinline></video>
+              </div>
+              <div class="mt-4 flex justify-between items-start">
+                <div>
+                  <h3 class="text-3xl font-bold uppercase group-hover:text-accent transition-colors">Night Cuts</h3>
+                  <p class="text-xs uppercase tracking-widest opacity-60 mt-1">Color Grade</p>
+                </div>
+                <span class="text-xs font-bold border border-black rounded-full px-2 py-1">03</span>
+              </div>
+            </article>
+
+          </div>
+
+          <div class="project-col flex flex-col gap-24 md:pt-32">
+             
+            <article class="project-card group cursor-pointer">
+              <div class="aspect-[16/9] overflow-hidden bg-grayish relative">
+                 <video src="https://i.imgur.com/Zk7xv85.mp4" autoplay muted loop playsinline></video>
+              </div>
+              <div class="mt-4 flex justify-between items-start">
+                <div>
+                  <h3 class="text-3xl font-bold uppercase group-hover:text-accent transition-colors">Live Session</h3>
+                  <p class="text-xs uppercase tracking-widest opacity-60 mt-1">Music Video</p>
+                </div>
+                <span class="text-xs font-bold border border-black rounded-full px-2 py-1">02</span>
+              </div>
+            </article>
+
+            <article class="project-card group cursor-pointer">
+              <div class="aspect-[4/5] overflow-hidden bg-grayish relative">
+                 <video src="https://i.imgur.com/j7xXmCo.mp4" autoplay muted loop playsinline></video>
+              </div>
+              <div class="mt-4 flex justify-between items-start">
+                <div>
+                  <h3 class="text-3xl font-bold uppercase group-hover:text-accent transition-colors">Street Stories</h3>
+                  <p class="text-xs uppercase tracking-widest opacity-60 mt-1">Documentary</p>
+                </div>
+                <span class="text-xs font-bold border border-black rounded-full px-2 py-1">04</span>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <section id="services" class="py-32 bg-ink text-paper px-4 md:px-8">
+        <h2 class="text-xs font-bold uppercase tracking-widest mb-12 text-accent">Capabilities</h2>
+        
+        <div class="flex flex-col">
+          <div class="service-item border-t border-white/20 py-12 group hover:bg-white/5 transition-colors cursor-pointer">
+             <h3 class="text-[8vw] leading-[0.9] font-bold uppercase opacity-50 group-hover:opacity-100 group-hover:translate-x-4 transition-all duration-500">Commercial</h3>
+          </div>
+          <div class="service-item border-t border-white/20 py-12 group hover:bg-white/5 transition-colors cursor-pointer">
+            <h3 class="text-[8vw] leading-[0.9] font-bold uppercase opacity-50 group-hover:opacity-100 group-hover:translate-x-4 transition-all duration-500">Music Video</h3>
+          </div>
+          <div class="service-item border-t border-white/20 py-12 group hover:bg-white/5 transition-colors cursor-pointer">
+            <h3 class="text-[8vw] leading-[0.9] font-bold uppercase opacity-50 group-hover:opacity-100 group-hover:translate-x-4 transition-all duration-500">Documentary</h3>
+          </div>
+          <div class="service-item border-t border-b border-white/20 py-12 group hover:bg-white/5 transition-colors cursor-pointer">
+            <h3 class="text-[8vw] leading-[0.9] font-bold uppercase opacity-50 group-hover:opacity-100 group-hover:translate-x-4 transition-all duration-500">Post Production</h3>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="h-screen flex flex-col justify-between px-4 md:px-8 py-12 bg-paper text-ink relative">
+        <div class="mt-20">
+          <p class="text-xl md:text-3xl font-bold max-w-2xl leading-tight">
+            Ready to make something loud? <br>
+            <span class="text-accent">Drop a line.</span>
+          </p>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-between items-end">
+           <a href="mailto:hello@pb3.com" class="mega-text stroke-text hover:text-black hover:opacity-100 transition-all text-[12vw]">HELLO@PB3.COM</a>
+        </div>
+        
+        <div class="flex justify-between items-end border-t-2 border-black pt-4">
+           <div class="flex gap-2 items-center">
+             <span class="font-bold text-xs uppercase">©2025 PB3 Productions</span>
+           </div>
+           
+           <div class="absolute bottom-12 left-1/2 -translate-x-1/2 opacity-20 hover:opacity-100 transition-opacity">
+             <img src="https://lasvegaspartybuses.com/wp-content/uploads/2025/12/Group-of-gold-turds2.svg" alt="Turd" class="w-16 grayscale hover:grayscale-0 transition-all">
+           </div>
+        </div>
+      </section>
+
+    </div> </div> <script>
+    // --- 1. SMOOTH SCROLL & VELOCITY SKEW ---
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    });
+
+    // Create the "Skew" effect based on scroll velocity
+    let skew = 0;
+    
+    function raf(time) {
+      lenis.raf(time);
+      
+      // Calculate skew based on velocity
+      // Maximum skew of 7 degrees
+      skew = lenis.velocity * 0.15; 
+      
+      // Apply skew to content wrapper
+      document.getElementById('smooth-content').style.transform = `skewY(${skew}deg)`;
+      
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+
+
+    // --- 2. CANVAS TRAIL EFFECT (PAINTING WITH IMAGES) ---
+    const canvas = document.getElementById('trail-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Set Canvas Size
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+
+    // Background Trail Images (High Contrast for impact)
+    const imageUrls = [
+      'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=400&q=60', // Retro Tech
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&q=60', // Abstract Light
+      'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=400&q=60', // Event
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=60', // Portrait
+    ];
+    
+    const images = [];
+    let imagesLoaded = 0;
+
+    // Preload Images
+    imageUrls.forEach(url => {
+      const img = new Image();
+      img.src = url;
+      img.onload = () => imagesLoaded++;
+      images.push(img);
+    });
+
+    // Trail Logic
+    let trail = [];
+    let mouse = { x: width/2, y: height/2 };
+    let lastMouse = { x: width/2, y: height/2 };
+    
+    window.addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      
+      // Distance calculation
+      const dist = Math.hypot(mouse.x - lastMouse.x, mouse.y - lastMouse.y);
+      
+      // Only draw if mouse moved enough (prevents stacking when still)
+      if (dist > 50 && imagesLoaded === imageUrls.length) {
+        addImageToTrail(mouse.x, mouse.y);
+        lastMouse.x = mouse.x;
+        lastMouse.y = mouse.y;
+      }
+    });
+
+    function addImageToTrail(x, y) {
+      // Pick random image
+      const img = images[Math.floor(Math.random() * images.length)];
+      
+      trail.push({
+        x: x,
+        y: y,
+        img: img,
+        opacity: 1,
+        scale: 0.5 + Math.random() * 0.5, // Random size
+        rotation: (Math.random() - 0.5) * 0.5 // Random tilt
+      });
+    }
+
+    function renderTrail() {
+      // Clear canvas
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw each image in trail
+      trail.forEach((item, index) => {
+        ctx.save();
+        ctx.globalAlpha = item.opacity;
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.rotation);
+        ctx.scale(item.scale, item.scale);
+        
+        // Draw image centered
+        if(item.img) {
+          ctx.drawImage(item.img, -100, -60, 200, 120); 
+        }
+        
+        ctx.restore();
+
+        // Fade out
+        item.opacity -= 0.01;
+      });
+
+      // Remove invisible items
+      trail = trail.filter(item => item.opacity > 0);
+
+      requestAnimationFrame(renderTrail);
+    }
+    renderTrail();
+
+    // Resize Handle
+    window.addEventListener('resize', () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    });
+
+
+    // --- 3. GSAP REVEALS ---
+    gsap.registerPlugin(ScrollTrigger);
+
+    const tl = gsap.timeline();
+    tl.from('.reveal-text', {
+      y: 100,
+      opacity: 0,
+      rotation: 5,
+      duration: 1.2,
+      stagger: 0.1,
+      ease: "power3.out"
+    })
+    .from('.reveal-sub', {
+      opacity: 0,
+      duration: 1
+    }, "-=0.5");
+
+    // Parallax Effect for Videos (Updated selector)
+    gsap.utils.toArray('.project-card video').forEach(video => {
+      gsap.to(video, {
+        scale: 1.15, // Subtle scale up on scroll
+        ease: "none",
+        scrollTrigger: {
+          trigger: video.parentElement,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true
+        }
+      });
+    });
+
+  </script>
+</body>
+</html>
